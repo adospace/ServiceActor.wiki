@@ -1,10 +1,8 @@
 # ServiceActor
 This is a .NET library that implements a basic actor model to handle concurrent access to services
 
-# Article on Medium
+### Article on Medium
 https://codeburst.io/introducing-serviceactor-multi-threading-lock-free-net-library-based-on-actor-model-b4f20b47fe57
-
-# 
 
 ### What is ServiceActor?
 ServiceActor goal is to simplify multithreading/concurrent access to services using an Actor-like model without requiring the project to be completely rewritten or designed from the start using an Actor model paradigm. 
