@@ -1,5 +1,5 @@
 ServiceActor works perfectly fine with async/await.
-For example take this FilePrinter implementation:
+For example, take this FilePrinter implementation:
 
 ```c#
     public interface IAsyncPrinter
@@ -33,9 +33,9 @@ For example take this FilePrinter implementation:
     }
 ```
 _PrintAsync_ is execute one at time, so if you open the target file you'll find that each line has been written correctly.
-NOTE: Of course it can happen that "Print From Thread2" appears before "Print From Thread1" but this is causes by how os synchronize execution between printer tasks.
+NOTE: Of course it can happen that "Print From Thread2" appears before "Print From Thread1" but this is caused by how os synchronizes execution between printer tasks.
 
-As you probably noticed it's not required to wait print job to complete (as it's instead required in the getting started sample invoking void method _Print()_) because Task methods are instead awaited by default.
+As you probably noticed it's not required to wait for the print job to complete (as it's instead required in the getting started sample invoking void method _Print()_) because Task methods are instead awaited by default.
 
 To show a bit more complex example consider this (_IPrinter_ from getting started page)
 
@@ -89,7 +89,7 @@ To show a bit more complex example consider this (_IPrinter_ from getting starte
     }
 ```
 
-Output could be something like this (again order of lines can change):
+The output could be something like this (again order of lines can change):
 ```
 Print From Task 1(console)
 Print From Task 3(console)
