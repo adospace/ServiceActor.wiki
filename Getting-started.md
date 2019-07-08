@@ -1,10 +1,10 @@
 ServiceActor is a .NET standard library that let you integrate an Actor model paradigm in a service-oriented project. 
 
-ServiceActor works by marshaling any call to methods/properties of the service (described by a standard .NET interface) through a "queue" (that is usually called mailbox of the actor) so that only one thread at time can access the internal state of it.
+ServiceActor works by marshaling any call to methods/properties of the service (described by a standard .NET interface) through a "queue" (that is usually called mailbox of the actor) so that only one thread at a time can access the internal state of it.
 
 ![ServiceActor queue](https://cdn-images-1.medium.com/max/800/1*xjELmLxD56vQojbBntgTXg.png)
 
-For example consider a service that simply print some text to console when its method _Print_ is called:
+For example, consider a service that simply prints some text to console when its method _Print_ is called:
 
 ```c#
     public interface IPrinter
@@ -39,13 +39,13 @@ For example consider a service that simply print some text to console when its m
     }
 ```
 
-running the programa outputs somenthing like this:
+running the program outputs something like this:
 ```
 PPrriinntt  FFrormom  TThhrreeada1d
 2
 
 ```
-Implementation of `IPrinter` as it it can't work in multi threading environment (it's not thread-safe). Some sort of _locking_  is required so that when Print code is executing no other thread can enter and take the console.
+Implementation of `IPrinter` as it can't work in a multi-threading environment (it's not thread-safe). Some sort of _locking_  is required so that when Print code is executing no other thread can enter and take the console.
 
 This implementation works better:
 
@@ -71,7 +71,7 @@ This implementation works better:
     }
 ```
 Anyway if you are here probably knows problems related to locking resources and are interested in alternative ways to handle concurrency issues.
-ServiceActor let you create a wrapper around _IPrinter_ service so that any call to _Print_ method is queued and served one at time:
+ServiceActor let you create a wrapper around _IPrinter_ service so that any call to _Print_ method is queued and served one at the time:
 
 ```c# 
         static void Main()
@@ -84,7 +84,7 @@ ServiceActor let you create a wrapper around _IPrinter_ service so that any call
             Console.Read();
         }
 ```
-I'll invite you to debug the program setting a break-point inside the _Print_ method: you''l find that actually only one thread executes the print method at time and also code is called by a wrapper of the original service implementation.
+I'll invite you to debug the program setting a break-point inside the _Print_ method: you'll find that actually only one thread executes the print method at a time and also the code is called by a wrapper of the original service implementation.
 You have also noticed that a _Console.Read()_ statement was introduced at the end of the _Main_: this is because by default ServiceActor call void methods (like Print method) without blocking so Task.WaitAll actually returns before the method print to console (contrary to what can appear it's actually a feature of ServiceActor).
 
 
