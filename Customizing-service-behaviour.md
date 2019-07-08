@@ -119,4 +119,42 @@ Called Task<int> MethodAsyncReturnType()
 ```
 Property get is called but doesn't return until it's executed. Property set and void Method1(void) are both called in sequence but don't block calling code execution until a call to Method2() is issue. Then Property set first, Method1 second and finally Method2(int) are executed one at time and in sequence. The rest of calls are blocking.
 
+Applying BlockCallerAttribute one can change this behavior:
+```c#
+    public interface IService
+    {
+        [BlockCaller()]
+        int Property { get; set; }
 
+        [BlockCaller()]
+        void Method1();
+
+        int Method2();
+
+        Task MethodAsync();
+
+        Task<int> MethodAsyncReturnType();
+    }
+```
+Results in this output
+```
+Results in this output:
+Calling Property get
+Executing Property get
+Called Property get
+Calling Property set
+Executing Property set
+Called Property set
+Calling void Method1()
+Executing void Method1()
+Called void Method1()
+Calling int Method2()
+Executing int Method2()
+Called int Method2()
+Calling Task MethodAsync()
+Executing Task MethodAsync()
+CalledTask MethodAsync()
+Calling Task<int> MethodAsyncReturnType()
+Executing Task<int> MethodAsyncReturnType()
+Called Task<int> MethodAsyncReturnType()
+```
