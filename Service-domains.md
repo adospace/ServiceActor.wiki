@@ -95,7 +95,7 @@ Executing Service C
 ```
 Service A, B, and C are executed concurrently: i.e. each service method is executed atomically but in the whole can happen that different threads execute concurrently all of them.
 
-Applying a ServiceDomain attribute, ServiceActor will create a single call queue so that while for example Service A is executing its _Method_ no other thread can execute methods from other 2 services.
+Applying a ServiceDomain attribute, ServiceActor will create a single call queue so that while for example, Service A is executing its _Method_ no other thread can execute methods from other 2 services.
 ```c#
     [ServiceDomain("MY-DOMAIN")]
     public interface IServiceA
@@ -115,7 +115,7 @@ Applying a ServiceDomain attribute, ServiceActor will create a single call queue
         void Method();
     }
 ```
-and this is the output from execution of test program:
+and this is the output from the execution of the test program:
 
 ```
 Executing Service B
