@@ -1,6 +1,6 @@
-By default ServiceActor produce a wrapper for each method and property defined in the interface. Using attributes and ServiceRef.Create<> overloads one can customize how wrapper is create so controlling how service is accessed.
+By default, ServiceActor produces a wrapper for each method and property defined in the interface. Using attributes and ServiceRef.Create<> overloads one can customize how wrapper is created so controlling how service is accessed.
 
-By default any property(set) and void method are **NOT blocking** while property get and methods that return types (including Task and Task<>) are **blocking**
+By default, any property(set) and void method are **NOT blocking** while property get and methods that return types (including Task and Task<>) are **blocking**
 
 Take this service for example:
 ```c#
@@ -117,9 +117,9 @@ Calling Task<int> MethodAsyncReturnType()
 Executing Task<int> MethodAsyncReturnType()
 Called Task<int> MethodAsyncReturnType()
 ```
-Property get is called but doesn't return until it's executed. Property set and void Method1(void) are both called in sequence but don't block calling code execution until a call to Method2() is issue. Then Property set first, Method1 second and finally Method2(int) are executed one at time and in sequence. The rest of calls are blocking.
+Property get is called but doesn't return until it's executed. Property set and void Method1(void) are both called in sequence but don't block calling code execution until a call to Method2() is issued. Then Property set first, Method1 second and finally Method2(int) are executed one at time and in sequence. The rest of calls are blocking.
 
-Applying BlockCallerAttribute one can change this behavior:
+Applying **BlockCallerAttribute** one can change this behavior:
 ```c#
     public interface IService
     {
@@ -158,3 +158,17 @@ Calling Task<int> MethodAsyncReturnType()
 Executing Task<int> MethodAsyncReturnType()
 Called Task<int> MethodAsyncReturnType()
 ```
+
+Sometimes is even useful to let calling code pass through the queue and directly call service property/method. Applying **AllowConcurrentAccess** attribute to a property or method instruct ServiceActor to skip the queue.
+Considering the _ICounterService_ from the home page one could let threads access the Count property concurrently without waiting for other threads eventually complete calls to _Increment_ method.
+
+```c#
+public interface ICounter
+{
+    [AllowConcurrentAccess]
+    int Count { get; }
+
+    void Increment();
+}
+```
+Designer of the service must take care of any issues caused by accessing internal state concurrently, returning, for example, immutable objects or primitive types that can't be modified.
