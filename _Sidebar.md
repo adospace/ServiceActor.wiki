@@ -14,5 +14,5 @@
 [customize]: https://github.com/adospace/ServiceActor/wiki/Customizing-service-behaviour
 [domains]: https://github.com/adospace/ServiceActor/wiki/Service-domains
 [di]: https://github.com/adospace/ServiceActor/wiki/Dependency-injection
-[monitor]: https://github.com/adospace/ServiceActor/wiki/Monitor-service-calls
 [pending_operations]: https://github.com/adospace/ServiceActor/wiki/Pending-operations
+[monitor]: https://github.com/adospace/ServiceActor/wiki/Monitor-service-calls
