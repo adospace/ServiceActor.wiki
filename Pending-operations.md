@@ -33,14 +33,60 @@ private class ImageServiceAsync : IImageService
     }
 }
 ```
-Calling it through ServiceActor is pretty easy as well:
+Calling it through ServiceActor is pretty easy as well (_SimpleCallMonitorTracer_ is taken from [Monitor service calls](https://github.com/adospace/ServiceActor/wiki/Monitor-service-calls) page):
 ```c#
-var imageService = ServiceRef.Create<IImageService>(new ImageServiceAsync());
+var callTracer = new SimpleCallMonitorTracer();
+ActionQueue.BeginMonitor(callTracer);
 
-await imageService.GetOrDownloadAsync("https://myimage");
+try
+{
+    await imageService.GetOrDownloadAsync("https://myimage");
 
-Assert.AreEqual(1, imageService.Images.Count);
-Assert.AreEqual("https://myimage", imageService.Images[0].Url);
-Assert.IsTrue(imageService.Images[0].Data.Length > 0);
+    Assert.AreEqual(1, imageService.Images.Count);
+}
+finally
+{
+    ActionQueue.ExitMonitor(callTracer);
+}
 ```
-So far so good, a service reference is acquired than _GetOrDownloadAsync_ method is called and in sequence _imageService.Images_ is tested a few times to assert that download operation has been correctly executed.
+So far so good, a service reference is acquired than _GetOrDownloadAsync_ method is called and in sequence _imageService.Images_ is tested to assert that download operation has been correctly executed.
+Looking at console output you should see something like this:
+```
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <get_Images>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <get_Images>b__0()
+```
+Consider we now want to download more images concurrently, something as easy as:
+```c#
+Task.WaitAll(
+    Enumerable
+        .Range(1, 5)
+        .Select(i => Task.Factory.StartNew(async () =>
+        {
+            await imageService.GetOrDownloadAsync("https://myimage" + i);
+        }))
+        .ToArray());
+
+Assert.AreEqual(5, imageService.Images.Count);
+```
+this is the console out:
+```
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <GetOrDownloadAsync>b__0()
+Entering ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <get_Images>b__0()
+Exit ServiceActor.Tests.PendingOperationTests+ImageServiceAsync(ServiceActor.Tests.PendingOperationTests.IImageService) Void <get_Images>b__0()
+```
+One important thing to note here is that calls are issued one at time, i.e. images are downloaded one at time. This is something quite easy to understand: while task is awaiting inside _GetOrDownloadAsync_ ServiceActor doesn't allow any other thread to enter Service methods. This is by design and it's something we need/want; anyway in this circumstance  our service doesn't perform very well as it could easily download more than one image concurrently.
+This is the reason behind PendingOperation feature of ServiceActor.
+Instead of awaiting inside the method we could register a pending operation in ServiceActor and returns control to caller: when image is downloaded in the ContinueWith() callback we could signal that operation is completed.
+```c#
+```
