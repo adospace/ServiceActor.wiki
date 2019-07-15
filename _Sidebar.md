@@ -5,7 +5,7 @@
 * [Customize service behaviour][customize]
 * [Service domains][domains]
 * [Dependency injection][di]
-
+* [Monitor service calls][monitor]
 
 [home]: https://github.com/adospace/ServiceActor/wiki
 [getting_started]: https://github.com/adospace/ServiceActor/wiki/Getting-started
@@ -13,3 +13,4 @@
 [customize]: https://github.com/adospace/ServiceActor/wiki/Customizing-service-behaviour
 [domains]: https://github.com/adospace/ServiceActor/wiki/Service-domains
 [di]: https://github.com/adospace/ServiceActor/wiki/Dependency-injection
+[monitor]: https://github.com/adospace/ServiceActor/wiki/Monitor-service-calls
