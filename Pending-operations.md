@@ -146,4 +146,4 @@ Downloaded https://myimage1
 Entering Void <get_Images>b__0()
 Exit Void <get_Images>b__0()
 ```
-Images are now downloaded concurrently but GetOrDownloadAsync() calls it's still blocking so that Task.WaitAll() returns only after all images are downloaded
+Images are now downloaded concurrently but GetOrDownloadAsync() calls are still blocking so that Task.WaitAll() returns only after all images are downloaded
