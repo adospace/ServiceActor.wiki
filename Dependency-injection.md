@@ -22,9 +22,9 @@ Revisiting demo services from [https://github.com/adospace/ServiceActor/wiki/Ser
             var services = BuildServices();
 
             Task.WaitAll(
-                Task.Factory.StartNew(() => services.GetService<IServiceA>().Method()),
-                Task.Factory.StartNew(() => services.GetService<IServiceB>().Method()),
-                Task.Factory.StartNew(() => services.GetService<IServiceC>().Method()));
+                Task.Run(() => services.GetService<IServiceA>().Method()),
+                Task.Run(() => services.GetService<IServiceB>().Method()),
+                Task.Run(() => services.GetService<IServiceC>().Method()));
 
             Console.Read();
         }
