@@ -80,9 +80,9 @@ To show a bit more complex example consider this (_IPrinter_ from getting starte
 
             Task.WaitAll(
                 coolPrinterAsFilePrinter.PrintAsync("Print From Task 1"),
-                Task.Factory.StartNew(() => coolPrinterAsConsole.Print("Print From Task 2")),
+                Task.Run(() => coolPrinterAsConsole.Print("Print From Task 2")),
                 coolPrinterAsFilePrinter.PrintAsync("Print From Task 3"),
-                Task.Factory.StartNew(() => coolPrinterAsConsole.Print("Print From Task 4")));
+                Task.Run(() => coolPrinterAsConsole.Print("Print From Task 4")));
 
             Console.Read();
         }
