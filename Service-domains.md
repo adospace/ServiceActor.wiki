@@ -73,9 +73,9 @@ Consider for example these 3 services:
             var serviceA = ServiceRef.Create<IServiceA>(new ServiceA(serviceB));
 
             Task.WaitAll(
-                Task.Factory.StartNew(() => serviceA.Method()),
-                Task.Factory.StartNew(() => serviceB.Method()),
-                Task.Factory.StartNew(() => serviceC.Method()));
+                Task.Run(() => serviceA.Method()),
+                Task.Run(() => serviceB.Method()),
+                Task.Run(() => serviceC.Method()));
 
             Console.Read();
         }
