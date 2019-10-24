@@ -33,8 +33,8 @@ For example, consider a service that simply prints some text to console when its
         {
             var printer = new Printer();
             Task.WaitAll(
-                Task.Factory.StartNew(() => printer.Print("Print From Thread1")),
-                Task.Factory.StartNew(() => printer.Print("Print From Thread2")));
+                Task.Run(() => printer.Print("Print From Thread1")),
+                Task.Run(() => printer.Print("Print From Thread2")));
         }
     }
 ```
@@ -78,8 +78,8 @@ ServiceActor let you create a wrapper around _IPrinter_ service so that any call
         {
             var printer = ServiceActor.ServiceRef.Create<IPrinter>(new Printer());
             Task.WaitAll(
-                Task.Factory.StartNew(() => printer.Print("Print From Thread1")),
-                Task.Factory.StartNew(() => printer.Print("Print From Thread2")));
+                Task.Run(() => printer.Print("Print From Thread1")),
+                Task.Run(() => printer.Print("Print From Thread2")));
 
             Console.Read();
         }
